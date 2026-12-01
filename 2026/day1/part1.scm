@@ -1,0 +1,32 @@
+(use-modules (ice-9 rdelim)
+	     (goblins utils hashmap)
+	     (srfi srfi-1))
+
+(define (hashmap->alist hm)
+  (hashmap-fold (lambda (key value prev)
+		  (acons key value prev))
+		'()
+		hm))
+
+(define (desc a b)
+  (> (cdr a) (cdr b)))
+
+(define (tally-and-print)
+  (let ((counts (make-hashmap))
+	(most-frequent #f))
+    (define (tally id)
+      (let* ((current-count (hashmap-ref counts id 0))
+	     (new-count (+ 1 current-count))
+	     (new-counts (hashmap-set counts id new-count)))
+	(set! counts new-counts)))
+    (define (gather-most-frequent)
+      (let ((alist (sort (hashmap->alist counts) desc)))
+	(set! most-frequent (list-head alist 3))))
+    (for-line-in-file "input.txt" tally)
+    (gather-most-frequent)
+    (display (fold (lambda (pair prev)
+	    (* prev (string->number (car pair))))
+	  1
+	  most-frequent))))
+
+(tally-and-print)
