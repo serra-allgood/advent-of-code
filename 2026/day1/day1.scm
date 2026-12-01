@@ -11,7 +11,10 @@
 (define (desc a b)
   (> (cdr a) (cdr b)))
 
-(define (tally-and-print)
+(define (asc a b)
+  (< (cdr a) (cdr b)))
+
+(define (tally-and-print sort-proc)
   (let ((counts (make-hashmap))
 	(most-frequent #f))
     (define (tally id)
@@ -20,7 +23,7 @@
 	     (new-counts (hashmap-set counts id new-count)))
 	(set! counts new-counts)))
     (define (gather-most-frequent)
-      (let ((alist (sort (hashmap->alist counts) desc)))
+      (let ((alist (sort (hashmap->alist counts) sort-proc)))
 	(set! most-frequent (list-head alist 3))))
     (for-line-in-file "input.txt" tally)
     (gather-most-frequent)
@@ -29,4 +32,6 @@
 	  1
 	  most-frequent))))
 
-(tally-and-print)
+(tally-and-print desc)
+(display "\n")
+(tally-and-print asc)
